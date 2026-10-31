@@ -104,8 +104,8 @@
       "enabledByDefault": true
     },
     {
-      "id": "gmail-manager-enqueue-deletions",
-      "name": "Gmail Manager — enqueue deletions (backlog)",
+      "id": "gmail-manager-marked-delete-backlog-am",
+      "name": "Gmail Manager — recommend marked-delete backlog (20/run, AM)",
       "workerProjectId": "my-gmail-manager",
       "worker": {
         "expressRepoName": "my-gmail-manager-express-server",
@@ -115,19 +115,43 @@
       },
       "request": {
         "method": "POST",
-        "path": "/api/gmail/jobs/enqueue-deletions",
+        "path": "/api/gmail/jobs/marked-delete-backlog",
         "authEnvKey": "GMAIL_MANAGER_CRON_SECRET"
       },
       "schedule": {
-        "kind": "interval",
-        "intervalMinutes": 60,
+        "kind": "daily",
+        "hour": 8,
+        "minute": 0,
         "timezone": "America/New_York",
-        "weekdays": [1, 2, 3, 4, 5],
-        "hourStart": 18,
-        "hourEnd": 19
+        "weekdays": [1, 2, 3, 4, 5]
       },
       "lifecycle": "start_if_needed_stop_if_started",
-      "enabledByDefault": false
+      "enabledByDefault": true
+    },
+    {
+      "id": "gmail-manager-marked-delete-backlog-pm",
+      "name": "Gmail Manager — recommend marked-delete backlog (20/run, PM)",
+      "workerProjectId": "my-gmail-manager",
+      "worker": {
+        "expressRepoName": "my-gmail-manager-express-server",
+        "defaultPort": 3052,
+        "healthPath": "/api/health",
+        "startCommand": "npm start"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/gmail/jobs/marked-delete-backlog",
+        "authEnvKey": "GMAIL_MANAGER_CRON_SECRET"
+      },
+      "schedule": {
+        "kind": "daily",
+        "hour": 18,
+        "minute": 0,
+        "timezone": "America/New_York",
+        "weekdays": [1, 2, 3, 4, 5]
+      },
+      "lifecycle": "start_if_needed_stop_if_started",
+      "enabledByDefault": true
     },
     {
       "id": "gmail-manager-process-deletions",
