@@ -5,6 +5,11 @@ import { buildCronExpression } from '../../utils/schedule/build-cron-expression'
 import { isWithinScheduleWindow } from '../../utils/worker';
 import { processGetScheduledTask } from '../tasks/process-get-scheduled-task';
 import { processExecuteTask } from './process-execute-task';
+import { schedulerHeartbeat } from './scheduler-heartbeat';
+
+/** Built-in liveness job: keeps lastTickAt fresh even when no task is due (watchdog reads it). */
+const HEARTBEAT_CRON = '*/10 * * * *';
+let heartbeatJob: CronJob | null = null;
 
 const scheduledJobs: CronJob[] = [];
 const ticksInProgress = new Set<string>();
@@ -15,6 +20,7 @@ let registerJobsPromise: Promise<void> = Promise.resolve();
  * Processes one scheduled tick for a task id.
  */
 export const processTick = async (taskId: string): Promise<void> => {
+  schedulerHeartbeat.lastTickAt = new Date().toISOString();
   if (!schedulerPool) {
     console.error('❌ Scheduled tick skipped — database pool unavailable');
     return;
@@ -79,6 +85,7 @@ export const registerTaskJobs = async (pool: Pool): Promise<void> => {
       scheduledJobs.push(job);
       console.log(`🕐 Registered cron for ${task.id}: ${expression} (${task.schedule.timezone})`);
     }
+    schedulerHeartbeat.registeredJobCount = scheduledJobs.length;
   });
 
   await registerJobsPromise;
@@ -90,4 +97,10 @@ export const registerTaskJobs = async (pool: Pool): Promise<void> => {
 export const initializeScheduler = async (pool: Pool): Promise<void> => {
   console.log('🚀 Initializing local scheduler…');
   await registerTaskJobs(pool);
+  if (!heartbeatJob) {
+    heartbeatJob = cron.schedule(HEARTBEAT_CRON, () => {
+      schedulerHeartbeat.lastTickAt = new Date().toISOString();
+    });
+  }
+  schedulerHeartbeat.lastTickAt = new Date().toISOString();
 };

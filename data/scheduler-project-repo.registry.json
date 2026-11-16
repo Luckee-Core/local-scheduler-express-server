@@ -28,6 +28,15 @@
       "executionType": "local",
       "defaultPort": 3028,
       "healthPath": "/api/health"
+    },
+    {
+      "id": "on-device-dispatcher",
+      "schedulerProjectId": "on-device-dispatcher",
+      "expressRepoName": "on-device-dispatcher-express-server",
+      "executionType": "production",
+      "productionBaseUrl": "http://127.0.0.1:3010",
+      "defaultPort": 3010,
+      "healthPath": "/api/health"
     }
   ]
 }
