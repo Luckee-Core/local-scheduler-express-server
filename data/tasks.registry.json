@@ -257,6 +257,33 @@
       },
       "lifecycle": "start_if_needed_stop_if_started",
       "enabledByDefault": true
+    },
+    {
+      "id": "on-device-dispatcher-shutdown-idle-workers",
+      "name": "On-Device Dispatcher — shut down idle workers",
+      "workerProjectId": "on-device-dispatcher",
+      "schedulerProjectRepoId": "on-device-dispatcher",
+      "worker": {
+        "expressRepoName": "on-device-dispatcher-express-server",
+        "defaultPort": 3010,
+        "healthPath": "/api/health",
+        "startCommand": "npm start"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/dispatcher/jobs/shutdown-idle-workers",
+        "authEnvKey": "ON_DEVICE_DISPATCHER_CRON_SECRET"
+      },
+      "schedule": {
+        "kind": "interval",
+        "intervalMinutes": 10,
+        "timezone": "America/New_York",
+        "weekdays": [0, 1, 2, 3, 4, 5, 6],
+        "hourStart": 0,
+        "hourEnd": 24
+      },
+      "lifecycle": "call_only",
+      "enabledByDefault": true
     }
   ]
 }

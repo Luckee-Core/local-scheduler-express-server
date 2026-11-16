@@ -77,19 +77,30 @@ Register from another project:
 ./scripts/register-task.sh ./my-task.json
 ```
 
-## Production: launchd (macOS login item)
+## Always running: launchd (no Luckee Hub needed)
 
 ```bash
-./scripts/install-launchd.sh
+./scripts/install-launchd.sh             # install / reinstall
+./scripts/install-launchd.sh --uninstall # remove
 ```
 
-Loads `.env` from repo root. Logs: `~/Library/Logs/local-scheduler/express.out.log`
+Installs two macOS LaunchAgents:
+
+| Agent | What it does |
+|-------|--------------|
+| `com.localscheduler.express` | Starts the server at login and restarts it whenever it exits (`KeepAlive`, 30s throttle). Runs `scripts/launchd/run-local-scheduler.sh`, which sources nvm (launchd does not load `~/.zshrc`) and `.env`. |
+| `com.localscheduler.watchdog` | Every 10 minutes calls `GET /api/health`; restarts the server (`launchctl kickstart -k`) if the request fails, `database` is not `ok`, or `scheduler.lastTickAt` is older than 20 minutes (frozen process). Writes `~/Library/Logs/local-scheduler/watchdog.log`. |
+
+- Logs: `~/Library/Logs/local-scheduler/express.out.log`, `express.err.log`, `watchdog.log`. Optional rotation: the installer prints a `sudo cp … /etc/newsyslog.d/` command.
+- Status: `launchctl print gui/$(id -u)/com.localscheduler.express`.
+- The installer refuses to run while another instance (e.g. started by Luckee Hub) holds the port; stop it first.
+- With launchd owning the server, Luckee Hub detects it as already running and starts only local-scheduler-web. If Hub stops :3022, launchd starts it again.
 
 Worker spawn logs: `$SCHEDULER_WORKERS_DIR` (default `/tmp/local-scheduler/workers/{workerProjectId}.log`).
 
 ## Phase 3 — move cron to another Mac
 
-1. `launchctl unload` on old host.
+1. `./scripts/install-launchd.sh --uninstall` on old host.
 2. `pg_dump -Fc local_scheduler` → restore on new host (or `npm run db:seed`).
 3. Copy `.env`, `scheduler.local.json` (fix paths), dispatcher `.env` with `STORAGE_EXPRESS_URL` → studio LAN IP.
 4. `./scripts/install-launchd.sh` on new host; run `./scripts/verify-gmail-pipeline.sh`.

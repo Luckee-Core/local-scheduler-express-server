@@ -72,7 +72,17 @@ This app uses **`getManagedPgPool()`** from `src/services/managed/`, not Supabas
 
 ### Health
 
-- `GET /api/health` may include `database: "ok" | "unavailable"` when pool is configured.
+- `GET /api/health` includes `database: "ok" | "unavailable"` and `scheduler: { startedAt, lastTickAt, registeredJobCount }`.
+- `lastTickAt` moves on every task tick and on a built-in 10-minute heartbeat cron (`scheduler-heartbeat.ts`), so a quiet schedule never looks stuck.
+
+### Always running (launchd)
+
+- `scripts/install-launchd.sh` installs `com.localscheduler.express` (RunAtLoad + KeepAlive; entry `scripts/launchd/run-local-scheduler.sh`) and `com.localscheduler.watchdog` (every 10 minutes; restarts the server via `launchctl kickstart -k` when health fails, the database is unavailable, or `lastTickAt` is older than `SCHEDULER_STALE_AFTER_SECONDS`, default 1200).
+- One launchd-managed scheduler per machine; Luckee Hub treats it as already running.
+
+### Scheduled tasks are generic HTTP calls
+
+A task is configuration only (target repo, request, schedule). Domain logic lives in the target service. Example: `on-device-dispatcher-shutdown-idle-workers` (every 10 minutes, `production` execution target `http://127.0.0.1:3010`, never spawned) calls the gateway's `POST /api/dispatcher/jobs/shutdown-idle-workers`; the gateway decides which workers are idle (15 minutes) and stops them.
 
 ## Related
 

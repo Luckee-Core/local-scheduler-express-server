@@ -27,7 +27,7 @@ Seed: `data/scheduler-project.registry.json`.
 | `scheduler_project_id` | FK to business |
 | `express_repo_name` | GitHub repo folder name |
 | `execution_type` | `local` or `production` |
-| `production_base_url` | Required for `production`; `https://` only |
+| `production_base_url` | Required for `production`; `https://`, or loopback `http://127.0.0.1` / `http://localhost` for always-running services on this machine (migration 004) |
 | `default_port`, `health_path` | Local merge / health |
 
 Seed: `data/scheduler-project-repo.registry.json`.
