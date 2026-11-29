@@ -30,3 +30,10 @@ export type {
   MergedSchedulerProjectRepo,
   UpsertSchedulerProjectRepoInput,
 } from './scheduler-project-repo';
+
+export type {
+  OpsTrackerTicketLinkStatus,
+  OpsTrackerTicketLink,
+  InsertOpsTrackerTicketLinkInput,
+  UpdateOpsTrackerTicketLinkInput,
+} from './ops-tracker-ticket-link';

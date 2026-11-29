@@ -4,6 +4,7 @@ import { setupEarlyMiddleware, setupErrorHandling } from './src/services/middlew
 import { createHealthRouter } from './src/services/health';
 import { createTasksRouter } from './src/services/tasks';
 import { createRunsRouter } from './src/services/runs';
+import { createOpsTrackerTicketLinksRouter } from './src/services/ops-tracker';
 import { createWorkersRouter } from './src/services/workers';
 import { createProjectsRouter } from './src/services/projects';
 import { createProjectReposRouter } from './src/services/project-repos';
@@ -26,6 +27,7 @@ const bootstrap = async (): Promise<void> => {
   app.use('/api/projects', createProjectsRouter());
   app.use('/api/project-repos', createProjectReposRouter());
   app.use('/api/runs', createRunsRouter());
+  app.use('/api/ops-tracker-ticket-links', createOpsTrackerTicketLinksRouter());
   app.use('/api/workers', createWorkersRouter());
 
   setupErrorHandling(app);

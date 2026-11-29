@@ -3,12 +3,19 @@ import { getSchedulerProjectRepoById } from '../../data/scheduler_project_repo';
 import { insertSchedulerRun } from '../../data/scheduler_runs';
 import { readSchedulerLocal } from '../../data/worker-local-config';
 import type { MergedScheduledTask } from '../../model/scheduled-task';
+import type { SchedulerRun } from '../../model/scheduler-run';
 import { ensureProductionHealth } from '../../utils/scheduler/ensure-production-health';
 import { resolveTaskExecutionTarget } from '../../utils/scheduler/resolve-task-execution-target';
 import { readWorkerLogTail } from '../../utils/worker/read-worker-log-tail';
 import { workerLogPath } from '../../utils/worker/worker-manifest';
 import { ensureTaskWorkersReady } from '../worker-lifecycle/ensure-task-workers-ready';
 import { stopWorkerIfStartedByScheduler } from '../worker-lifecycle/spawn-worker';
+import { processReportFailedRunToOpsTracker } from '../ops-tracker';
+
+/** Reports a failed run to ops tracker in the background (ADR 013); the run result is not delayed. */
+const reportFailureInBackground = (pool: Pool, task: MergedScheduledTask, run: SchedulerRun): void => {
+  void processReportFailedRunToOpsTracker(pool, task, run);
+};
 
 export type ExecuteTaskInput = {
   pool: Pool;
@@ -149,6 +156,7 @@ export const processExecuteTask = async (
         responseSummary: summary,
         trigger,
       });
+      reportFailureInBackground(pool, task, run);
       return { runId: run.id, status: 'failed' };
     }
 
@@ -191,6 +199,7 @@ export const processExecuteTask = async (
       responseSummary,
       trigger,
     });
+    reportFailureInBackground(pool, task, run);
     return { runId: run.id, status: 'failed' };
   } finally {
     if (startedWorkerProjectIds.length > 0) {
