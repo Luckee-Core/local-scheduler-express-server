@@ -61,3 +61,4 @@ Use emoji prefixes: `🚀` `✅` `❌` `📥` `📤` `🤖` `💾`
 - [008 – Domain models](./architecture/008-domain-models.md)
 - [009 – Local scheduler service](./architecture/009-local-scheduler-service.md)
 - [010 – No SQL functions](./architecture/010-no-sql-functions.md)
+- [013 – Ops tracker tickets for failed runs](./architecture/013-ops-tracker-tickets-for-failed-runs.md)

@@ -43,6 +43,7 @@ curl http://127.0.0.1:3022/api/tasks
 | `data/scheduler-project.registry.json` | Seed fixture for scheduler businesses |
 | `data/scheduler-project-repo.registry.json` | Seed fixture for deploy targets (`execution_type`, production URL) |
 | `data/tasks.registry.json` | Seed fixture for `npm run db:seed` |
+| `OPS_TRACKER_API_URL` / `EXPRESS_GATEWAY_GATE_SECRET` | Optional (`http://127.0.0.1:3115/my-ops-tracker`, through the express gateway): open an ops tracker ticket per task + error for failed runs; repeats add a comment (ADR 013) |
 | `.env` | `PORT`, `SCHEDULER_WORKERS_DIR`; worker secrets (`GMAIL_MANAGER_CRON_SECRET`, `CITY_NONPROFITS_CRON_SECRET`, etc.) |
 
 **City Nonprofits Monday digest:** studio spawns `city-nonprofits-express-server` on **127.0.0.1:3028** (`start_if_needed_stop_if_started`), same pattern as Gmail. Set `CITY_NONPROFITS_CRON_SECRET` in scheduler `.env` to match the worker `.env`. Add `city-nonprofits` to `scheduler.local.json` (see `scheduler.local.json.studio.example`). Disable Supabase **pg_cron** digest jobs when studio is authoritative (`city-nonprofits-express-server/supabase/cron-jobs/README.md`). Worker setup: `.env.studio-scheduler.example`.
@@ -60,6 +61,7 @@ Gmail dispatcher on the same Mac as cron: `my-gmail-manager-express-server/.env.
 - `DELETE /api/tasks/:id` — remove task
 - `POST /api/tasks/:id/run-now` — run immediately (ignores `enabled` and schedule; cron still requires `enabled`)
 - `GET /api/runs` — run history
+- `GET /api/ops-tracker-ticket-links?taskId=` — ops tracker ticket per task + error (ADR 013)
 - `GET /api/workers` — worker spawn/runtime status (manifest + health probe)
 - `GET /api/workers/:workerProjectId/logs?lines=200` — tail worker log file
 

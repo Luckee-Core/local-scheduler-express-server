@@ -16,6 +16,7 @@ ADRs for **express-server-template** and apps created from it.
 10. [010 – No SQL functions](./010-no-sql-functions.md) — tables, indexes, grants, RLS only; `updated_at` in CRUD.
 11. [011 – Remote worker base URL](./011-remote-worker-base-url.md) — production HTTPS via projects; LAN `baseUrl` still future.
 12. [012 – Scheduler projects and execution targets](./012-scheduler-projects-and-execution-targets.md) — `local` vs `production`, `call_only`, merged `executionTarget`.
+13. [013 – Ops tracker tickets for failed runs](./013-ops-tracker-tickets-for-failed-runs.md) — one ops-tracker ticket per (task, error fingerprint); repeats comment (throttled); `ops_tracker_ticket_links`.
 
 Stripe ADR (009 in template) is **not applicable** to this repo.
 

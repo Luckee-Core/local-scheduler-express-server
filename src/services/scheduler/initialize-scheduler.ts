@@ -6,10 +6,13 @@ import { isWithinScheduleWindow } from '../../utils/worker';
 import { processGetScheduledTask } from '../tasks/process-get-scheduled-task';
 import { processExecuteTask } from './process-execute-task';
 import { schedulerHeartbeat } from './scheduler-heartbeat';
+import { OPS_TRACKER_SYNC_CRON, processSyncOpsTrackerTicketLinks } from '../ops-tracker';
 
 /** Built-in liveness job: keeps lastTickAt fresh even when no task is due (watchdog reads it). */
 const HEARTBEAT_CRON = '*/10 * * * *';
 let heartbeatJob: CronJob | null = null;
+/** Re-checks ops tracker ticket links still waiting on ops (ADR 013). */
+let opsTrackerSyncJob: CronJob | null = null;
 
 const scheduledJobs: CronJob[] = [];
 const ticksInProgress = new Set<string>();
@@ -100,6 +103,11 @@ export const initializeScheduler = async (pool: Pool): Promise<void> => {
   if (!heartbeatJob) {
     heartbeatJob = cron.schedule(HEARTBEAT_CRON, () => {
       schedulerHeartbeat.lastTickAt = new Date().toISOString();
+    });
+  }
+  if (!opsTrackerSyncJob) {
+    opsTrackerSyncJob = cron.schedule(OPS_TRACKER_SYNC_CRON, () => {
+      void processSyncOpsTrackerTicketLinks(pool);
     });
   }
   schedulerHeartbeat.lastTickAt = new Date().toISOString();
