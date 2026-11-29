@@ -180,6 +180,32 @@
       "enabledByDefault": true
     },
     {
+      "id": "gmail-manager-flag-recent-todos",
+      "name": "Gmail Manager — flag recent TO DO needing direction",
+      "workerProjectId": "my-gmail-manager",
+      "worker": {
+        "expressRepoName": "my-gmail-manager-express-server",
+        "defaultPort": 3052,
+        "healthPath": "/api/health",
+        "startCommand": "npm start"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/gmail/jobs/flag-recent-todos",
+        "authEnvKey": "GMAIL_MANAGER_CRON_SECRET"
+      },
+      "schedule": {
+        "kind": "interval",
+        "intervalMinutes": 30,
+        "timezone": "America/New_York",
+        "weekdays": [1, 2, 3, 4, 5],
+        "hourStart": 7,
+        "hourEnd": 21
+      },
+      "lifecycle": "start_if_needed_stop_if_started",
+      "enabledByDefault": true
+    },
+    {
       "id": "city-nonprofits-monday-digest-enqueue",
       "name": "City Nonprofits — Monday digest enqueue",
       "workerProjectId": "city-nonprofits",
