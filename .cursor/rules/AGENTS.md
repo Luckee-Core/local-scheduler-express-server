@@ -45,6 +45,12 @@ BEFORE implementing ANY feature, you MUST:
 - Other template apps: `getManagedSupabaseClient()` / `getManagedAnthropicClient()` when added.
 - Supabase edge functions MUST ONLY call Railway endpoints (N/A for local scheduler).
 
+## Database (ADR 014)
+
+- Migrations: `migrations/0NN_name.sql`; apply with `npm run db:apply-migrations -- 0NN` (always pass the prefix on an existing DB). Never edit an applied migration; no new `DO $$` blocks.
+- Seeding: `npm run db:seed` is insert-only; `--force` overwrites UI edits — only when asked.
+- The server runs under launchd on :3022; restart with `launchctl kickstart -k gui/$(id -u)/com.localscheduler.express`, don't start a second instance.
+
 ## Logging
 
 Use emoji prefixes: `🚀` `✅` `❌` `📥` `📤` `🤖` `💾`
@@ -61,4 +67,7 @@ Use emoji prefixes: `🚀` `✅` `❌` `📥` `📤` `🤖` `💾`
 - [008 – Domain models](./architecture/008-domain-models.md)
 - [009 – Local scheduler service](./architecture/009-local-scheduler-service.md)
 - [010 – No SQL functions](./architecture/010-no-sql-functions.md)
+- [011 – Remote worker base URL](./architecture/011-remote-worker-base-url.md)
+- [012 – Scheduler projects and execution targets](./architecture/012-scheduler-projects-and-execution-targets.md)
 - [013 – Ops tracker tickets for failed runs](./architecture/013-ops-tracker-tickets-for-failed-runs.md)
+- [014 – Scheduler owns Postgres; migrations and seeding](./architecture/014-scheduler-owns-postgres-migrations-and-seeding.md)

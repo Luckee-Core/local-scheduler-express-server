@@ -25,9 +25,9 @@ Accepted (supersedes “No database v1” in earlier drafts)
 - **`scheduler_runs`** — run history (replaces `SCHEDULER_RUNS_DIR` JSON files).
 - **`scheduler.local.json`** (gitignored) — **worker machine paths only** (`workers.*.expressDir`, `port`, `nvmSh`). Per-task `enabled` lives in Postgres.
 - **Worker PID/logs/manifests** — filesystem under `SCHEDULER_WORKERS_DIR` (default `/tmp/local-scheduler/workers/`): `{workerProjectId}.pid`, `.log`, `.manifest.json` (spawn phase and paths for Hub tail terminals).
-- Migrations in `sql/migrations/` per [010 – No SQL functions](./010-no-sql-functions.md).
+- Migrations in `migrations/0NN_*.sql`, applied with `npm run db:apply-migrations -- 0NN` per [010 – No SQL functions](./010-no-sql-functions.md) and [014](./014-scheduler-owns-postgres-migrations-and-seeding.md).
 
-Seed: `data/tasks.registry.json` remains a **fixture** for `npm run db:seed`, not a runtime read path after cutover.
+Seed: `data/*.registry.json` remain **fixtures** for `npm run db:seed` (insert-only; `--force` overwrites), not a runtime read path after cutover. See [014](./014-scheduler-owns-postgres-migrations-and-seeding.md).
 
 ### Managed client carve-out
 

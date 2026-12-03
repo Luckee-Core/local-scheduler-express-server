@@ -1,7 +1,7 @@
 {
   "name": "local-scheduler-express-server",
   "version": "1.0.0",
-  "description": "Local Scheduler Express API — task registry, cron engine, worker lifecycle",
+  "description": "Local Scheduler Express API \u2014 task registry, cron engine, worker lifecycle",
   "main": "index.ts",
   "scripts": {
     "start": "ts-node index.ts",
@@ -9,6 +9,7 @@
     "build": "tsc",
     "build:watch": "tsc --watch",
     "typecheck": "tsc --noEmit",
+    "db:apply-migrations": "ts-node scripts/apply-migrations.ts",
     "db:seed": "ts-node scripts/seed-from-json.ts",
     "db:setup": "bash scripts/setup-studio-db.sh && npm run db:seed"
   },
@@ -32,6 +33,6 @@
     "typescript": "^6.0.3"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": "22.x"
   }
 }

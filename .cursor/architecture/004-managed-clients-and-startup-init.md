@@ -1,5 +1,7 @@
 # Managed Clients & Startup Init
 
+> **This repo (local-scheduler-express-server):** the only managed client is the **`pg` Pool** — `initializePgPool()` / `getManagedPgPool()` in `src/services/managed/`. There is no Supabase, Anthropic or Stripe client here. The Supabase examples below are template text; read them with `getManagedPgPool()` substituted, and see the [appendix](#appendix--local-postgres-scheduler-local-scheduler-express-server).
+
 ## Goal
 
 Initialize managed service clients once at server startup, then reuse them in service handlers through `getManagedSupabaseClient()`, `getManagedAnthropicClient()`, and `getManagedStripeClient()`.

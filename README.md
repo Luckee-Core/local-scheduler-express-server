@@ -18,10 +18,10 @@ Full runbook (Gmail storage + spawn/stop dispatcher + launchd):
 ```bash
 npm install
 cp .env.example .env
-npm run db:setup
+npm run db:setup     # fresh machine: createdb + every migration + insert-only seed
 cp scheduler.local.json.studio.example scheduler.local.json
 # Edit scheduler.local.json with absolute paths to worker repos
-npm run dev
+npm run dev          # skip if launchd already owns :3022 (see below)
 ```
 
 Or use Luckee Hub **Local database** for `local-scheduler` after registry `localDatabase` is configured.
@@ -49,6 +49,22 @@ curl http://127.0.0.1:3022/api/tasks
 **City Nonprofits Monday digest:** studio spawns `city-nonprofits-express-server` on **127.0.0.1:3028** (`start_if_needed_stop_if_started`), same pattern as Gmail. Set `CITY_NONPROFITS_CRON_SECRET` in scheduler `.env` to match the worker `.env`. Add `city-nonprofits` to `scheduler.local.json` (see `scheduler.local.json.studio.example`). Disable Supabase **pg_cron** digest jobs when studio is authoritative (`city-nonprofits-express-server/supabase/cron-jobs/README.md`). Worker setup: `.env.studio-scheduler.example`.
 
 Gmail dispatcher on the same Mac as cron: `my-gmail-manager-express-server/.env.studio-cron.example`.
+
+## Database: migrations and seeding (ADR 014)
+
+Migrations live in `migrations/0NN_name.sql` (001 tasks + runs, 002 projects + repos, 003 city-nonprofits local, 004 loopback production URLs, 005 ops-tracker ticket links). There is no tracking table, so pass prefixes on an existing database:
+
+```bash
+npm run db:apply-migrations            # brand-new database only: creates it, applies every file
+npm run db:apply-migrations -- 006     # existing local_scheduler: only the new file(s)
+npm run db:seed                        # insert-only: keeps existing tasks/repos (UI edits survive)
+npm run db:seed -- --force             # overwrite existing rows from data/*.registry.json
+```
+
+- `npm run db:setup` applies migrations only when the database does not exist yet; on an existing one it prints the `-- 0NN` hint and just seeds (insert-only).
+- `002`/`003` also rewrite data — never re-run them against a live database.
+- Back up first for anything risky: `pg_dump -Fc local_scheduler > ~/luckee/db-backups/local_scheduler-$(date +%F).dump`.
+- Rules for new migrations: `.claude/rules/migrations.md` and ADR 010 (tables, indexes, `CHECK` only; never edit an applied file).
 
 ## API
 
@@ -95,6 +111,7 @@ Installs two macOS LaunchAgents:
 
 - Logs: `~/Library/Logs/local-scheduler/express.out.log`, `express.err.log`, `watchdog.log`. Optional rotation: the installer prints a `sudo cp … /etc/newsyslog.d/` command.
 - Status: `launchctl print gui/$(id -u)/com.localscheduler.express`.
+- Restart after `git pull` or a migration: `launchctl kickstart -k gui/$(id -u)/com.localscheduler.express`. Node comes from `.nvmrc` (22) via nvm.
 - The installer refuses to run while another instance (e.g. started by Luckee Hub) holds the port; stop it first.
 - With launchd owning the server, Luckee Hub detects it as already running and starts only local-scheduler-web. If Hub stops :3022, launchd starts it again.
 
@@ -103,7 +120,7 @@ Worker spawn logs: `$SCHEDULER_WORKERS_DIR` (default `/tmp/local-scheduler/worke
 ## Phase 3 — move cron to another Mac
 
 1. `./scripts/install-launchd.sh --uninstall` on old host.
-2. `pg_dump -Fc local_scheduler` → restore on new host (or `npm run db:seed`).
+2. `pg_dump -Fc local_scheduler` → `pg_restore` on new host (or `npm run db:setup` for a fresh catalog from the registries).
 3. Copy `.env`, `scheduler.local.json` (fix paths), dispatcher `.env` with `STORAGE_EXPRESS_URL` → studio LAN IP.
 4. `./scripts/install-launchd.sh` on new host; run `./scripts/verify-gmail-pipeline.sh`.
 
@@ -111,7 +128,7 @@ See Luckee Hub `three-device-gmail-and-cron-evolution.md`.
 
 ## Architecture
 
-Follow **`.cursor/rules/AGENTS.md`** and **`.cursor/architecture/`** (ADRs 001–011).
+Follow **`.cursor/rules/AGENTS.md`** and **`.cursor/architecture/`** (ADRs 001–014; index in `.cursor/architecture/README.md`). Claude Code reads `CLAUDE.md` and path-scoped `.claude/rules/`; `/adr-audit` checks the repo against the ADRs.
 
 ## Related
 

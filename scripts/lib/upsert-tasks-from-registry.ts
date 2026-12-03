@@ -35,13 +35,19 @@ const readLocalTaskEnabledOverrides = (): Record<string, { enabled?: boolean }> 
   return local.tasks ?? {};
 };
 
+export type SeedCounts = { inserted: number; kept: number; overwritten: number };
+
 /**
- * Upserts scheduled_tasks rows from a tasks registry JSON file (tasks array only).
+ * Seeds scheduled_tasks rows from a tasks registry JSON file (tasks array only).
+ * Insert-only by default: existing rows (UI edits to enabled/schedule) are kept.
+ * With `force`, existing rows are overwritten from the registry (ADR 014).
  */
 export const upsertTasksFromRegistryFile = async (
   pool: Pool,
   registryRelativePath: string,
-): Promise<void> => {
+  { force }: { force: boolean },
+): Promise<SeedCounts> => {
+  const counts: SeedCounts = { inserted: 0, kept: 0, overwritten: 0 };
   const registryPath = path.join(process.cwd(), registryRelativePath);
   const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8')) as TasksRegistryFile;
   const localEnabled = readLocalTaskEnabledOverrides();
@@ -68,12 +74,19 @@ export const upsertTasksFromRegistryFile = async (
     };
 
     const existing = await getScheduledTaskById(pool, entry.id);
-    if (existing) {
-      await updateScheduledTask(pool, entry.id, input);
-      console.log(`✅ Updated task ${entry.id}`);
-    } else {
+    if (!existing) {
       await insertScheduledTask(pool, input);
+      counts.inserted += 1;
       console.log(`✅ Inserted task ${entry.id}`);
+    } else if (force) {
+      await updateScheduledTask(pool, entry.id, input);
+      counts.overwritten += 1;
+      console.log(`✅ Overwrote task ${entry.id}`);
+    } else {
+      counts.kept += 1;
+      console.log(`↷ Kept existing task ${entry.id}`);
     }
   }
+
+  return counts;
 };

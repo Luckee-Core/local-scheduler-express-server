@@ -10,7 +10,7 @@ ADRs 001 and 003 previously allowed optional row types in `src/data/{table}/type
 
 `src/data/` is CRUD only: one table folder, one function per file. Table row shapes and write inputs are shared by data functions, `processX()`, handlers, and utils. Those types belong in `src/model/`, not beside SQL.
 
-Managed clients remain **Supabase** (`getManagedSupabaseClient()`). This ADR does not change that.
+In this repo the managed client is the **`pg` Pool** (`getManagedPgPool()`, see [004](./004-managed-clients-and-startup-init.md) appendix). This ADR does not change that.
 
 ## Decision
 
