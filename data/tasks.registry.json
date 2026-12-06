@@ -364,7 +364,7 @@
         "hourEnd": 6
       },
       "lifecycle": "call_only",
-      "enabledByDefault": true
+      "enabledByDefault": false
     }
   ]
 }

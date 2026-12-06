@@ -52,7 +52,7 @@ Request headers: `authEnvKey` → `Authorization: Bearer` + `x-cron-secret`; opt
 A `production` repo pointing at the main gateway (`http://127.0.0.1:3010`) plus a gate secret lets a `call_only` task
 reach a project behind it: `feature-list-manager-gateway` / task `feature-list-manager-analyze-due`
 (`/feature-list-manager/api/data/feature-list-updates/analyze-due`, `FEATURE_LIST_MANAGER_CRON_SECRET` +
-`MAIN_GATEWAY_GATE_SECRET`, every 10 min 1:00–5:50).
+`MAIN_GATEWAY_GATE_SECRET`, every 10 min 1:00–5:50; seeded disabled, enabled by hand once the studio is set up).
 
 Merged tasks: `schedulerProject`, `schedulerProjectRepo`, `executionTarget`.
 
