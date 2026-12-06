@@ -284,6 +284,59 @@
       },
       "lifecycle": "call_only",
       "enabledByDefault": true
+    },
+    {
+      "id": "code-commit-summaries-project-progress-enqueue",
+      "name": "Code Commit Summaries — sync commits and queue projects due for a progress summary",
+      "workerProjectId": "code-commit-summaries",
+      "schedulerProjectRepoId": "code-commit-summaries",
+      "worker": {
+        "expressRepoName": "code-commit-summaries-express-server",
+        "defaultPort": 3046,
+        "healthPath": "/api/health",
+        "startCommand": "npm start"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/cron/project-progress/enqueue",
+        "authEnvKey": "CODE_COMMIT_SUMMARIES_CRON_SECRET"
+      },
+      "schedule": {
+        "kind": "daily",
+        "hour": 0,
+        "minute": 45,
+        "timezone": "America/New_York",
+        "weekdays": [0, 1, 2, 3, 4, 5, 6]
+      },
+      "lifecycle": "start_if_needed_stop_if_started",
+      "enabledByDefault": true
+    },
+    {
+      "id": "code-commit-summaries-project-progress-process-due",
+      "name": "Code Commit Summaries — generate progress for queued projects",
+      "workerProjectId": "code-commit-summaries",
+      "schedulerProjectRepoId": "code-commit-summaries",
+      "worker": {
+        "expressRepoName": "code-commit-summaries-express-server",
+        "defaultPort": 3046,
+        "healthPath": "/api/health",
+        "startCommand": "npm start"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/cron/project-progress/process-due",
+        "authEnvKey": "CODE_COMMIT_SUMMARIES_CRON_SECRET"
+      },
+      "schedule": {
+        "kind": "interval",
+        "intervalMinutes": 10,
+        "timezone": "America/New_York",
+        "weekdays": [0, 1, 2, 3, 4, 5, 6],
+        "hourStart": 1,
+        "hourEnd": 5
+      },
+      "lifecycle": "start_if_needed_stop_if_started",
+      "enabledByDefault": true
     }
   ]
 }

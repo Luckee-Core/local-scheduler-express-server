@@ -23,6 +23,21 @@
       "port": 3028,
       "startCommand": "npm start",
       "nvmSh": "/Users/YOUR_USER/.nvm/nvm.sh"
+    },
+    "code-commit-summaries-storage": {
+      "expressDir": "/Users/you/github/code-commit-summaries/code-commit-summaries-storage-express-server",
+      "port": 3079,
+      "healthPath": "/api/health",
+      "startCommand": "npm start",
+      "nvmSh": "/Users/YOUR_USER/.nvm/nvm.sh"
+    },
+    "code-commit-summaries": {
+      "expressDir": "/Users/you/github/code-commit-summaries/code-commit-summaries-express-server",
+      "port": 3046,
+      "healthPath": "/api/health",
+      "dependsOn": ["code-commit-summaries-storage"],
+      "startCommand": "npm start",
+      "nvmSh": "/Users/YOUR_USER/.nvm/nvm.sh"
     }
   }
 }

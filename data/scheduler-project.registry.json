@@ -3,6 +3,7 @@
     { "id": "my-gmail-manager", "name": "Gmail Manager" },
     { "id": "philly-ai-consulting", "name": "Philly AI Consulting" },
     { "id": "city-nonprofits", "name": "Philly Nonprofits" },
-    { "id": "on-device-dispatcher", "name": "On-Device Dispatcher" }
+    { "id": "on-device-dispatcher", "name": "On-Device Dispatcher" },
+    { "id": "code-commit-summaries", "name": "Code Commit Summaries" }
   ]
 }
