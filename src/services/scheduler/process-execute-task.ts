@@ -131,6 +131,14 @@ export const processExecuteTask = async (
       headers['x-cron-secret'] = secret;
     }
 
+    if (task.request.gateSecretEnvKey) {
+      const gateSecret = process.env[task.request.gateSecretEnvKey]?.trim();
+      if (!gateSecret) {
+        throw new Error(`Missing env ${task.request.gateSecretEnvKey} for task ${task.id}`);
+      }
+      headers['x-dispatcher-gate-secret'] = gateSecret;
+    }
+
     console.log(`📥 [processExecuteTask] ${task.request.method} ${url} (${trigger})`);
 
     const response = await fetch(url, {

@@ -337,6 +337,34 @@
       },
       "lifecycle": "start_if_needed_stop_if_started",
       "enabledByDefault": true
+    },
+    {
+      "id": "feature-list-manager-analyze-due",
+      "name": "Feature List Manager — analyze new-commit notes",
+      "workerProjectId": "feature-list-manager-gateway",
+      "schedulerProjectRepoId": "feature-list-manager-gateway",
+      "worker": {
+        "expressRepoName": "on-device-dispatcher-express-server",
+        "defaultPort": 3010,
+        "healthPath": "/api/health",
+        "startCommand": "npm start"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/feature-list-manager/api/data/feature-list-updates/analyze-due",
+        "authEnvKey": "FEATURE_LIST_MANAGER_CRON_SECRET",
+        "gateSecretEnvKey": "MAIN_GATEWAY_GATE_SECRET"
+      },
+      "schedule": {
+        "kind": "interval",
+        "intervalMinutes": 10,
+        "timezone": "America/New_York",
+        "weekdays": [0, 1, 2, 3, 4, 5, 6],
+        "hourStart": 1,
+        "hourEnd": 6
+      },
+      "lifecycle": "call_only",
+      "enabledByDefault": true
     }
   ]
 }

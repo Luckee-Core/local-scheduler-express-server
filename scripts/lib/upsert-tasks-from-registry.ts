@@ -17,7 +17,7 @@ export type TasksRegistryFile = {
       healthPath: string;
       startCommand: string;
     };
-    request: { method: string; path: string; authEnvKey?: string };
+    request: { method: string; path: string; authEnvKey?: string; gateSecretEnvKey?: string };
     schedule: TaskSchedule;
     lifecycle: ScheduledTaskLifecycle;
     enabledByDefault: boolean;

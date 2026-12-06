@@ -35,6 +35,11 @@ export type TaskRequest = {
   method: string;
   path: string;
   authEnvKey?: string;
+  /**
+   * Env var holding a gateway gate secret, sent as `x-dispatcher-gate-secret`. For `production` tasks that call a
+   * project through the main gateway (e.g. `/feature-list-manager/api/...` on 127.0.0.1:3010).
+   */
+  gateSecretEnvKey?: string;
 };
 
 export type ScheduledTaskLifecycle = 'start_if_needed_stop_if_started' | 'call_only';

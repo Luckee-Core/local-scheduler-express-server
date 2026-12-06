@@ -55,6 +55,8 @@ export const parseTaskRequest = (request: unknown): ParseResult<TaskRequest> => 
       path: requestRec.path,
       authEnvKey:
         typeof requestRec.authEnvKey === 'string' ? requestRec.authEnvKey : undefined,
+      gateSecretEnvKey:
+        typeof requestRec.gateSecretEnvKey === 'string' ? requestRec.gateSecretEnvKey : undefined,
     },
   };
 };

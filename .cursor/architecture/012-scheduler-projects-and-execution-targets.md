@@ -47,6 +47,13 @@ FK to `scheduler_project_repo`. Tasks run against the **repo**. Business is join
 
 `resolveTaskExecutionTarget(task, repo, local)` — branch on `repo.execution_type`; spawn via `buildSpawnableWorker(repo.id, …)`.
 
+Request headers: `authEnvKey` → `Authorization: Bearer` + `x-cron-secret`; optional `gateSecretEnvKey` →
+`x-dispatcher-gate-secret` (missing env → the run fails, like `authEnvKey`). `request` is JSONB, so no migration.
+A `production` repo pointing at the main gateway (`http://127.0.0.1:3010`) plus a gate secret lets a `call_only` task
+reach a project behind it: `feature-list-manager-gateway` / task `feature-list-manager-analyze-due`
+(`/feature-list-manager/api/data/feature-list-updates/analyze-due`, `FEATURE_LIST_MANAGER_CRON_SECRET` +
+`MAIN_GATEWAY_GATE_SECRET`, every 10 min 1:00–5:50).
+
 Merged tasks: `schedulerProject`, `schedulerProjectRepo`, `executionTarget`.
 
 ### API
