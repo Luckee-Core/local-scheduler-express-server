@@ -365,6 +365,84 @@
       },
       "lifecycle": "call_only",
       "enabledByDefault": false
+    },
+    {
+      "id": "twitterx-manager-nightly-activity",
+      "name": "Twitter X Manager — nightly activity sync",
+      "workerProjectId": "twitterx-manager",
+      "schedulerProjectRepoId": "twitterx-manager",
+      "worker": {
+        "expressRepoName": "twitterx-manager-express-server",
+        "defaultPort": 3118,
+        "healthPath": "/api/health",
+        "startCommand": "npm start"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/x/jobs/nightly-activity",
+        "authEnvKey": "TWITTERX_MANAGER_CRON_SECRET"
+      },
+      "schedule": {
+        "kind": "daily",
+        "hour": 6,
+        "minute": 0,
+        "timezone": "America/New_York",
+        "weekdays": [0, 1, 2, 3, 4, 5, 6]
+      },
+      "lifecycle": "start_if_needed_stop_if_started",
+      "enabledByDefault": true
+    },
+    {
+      "id": "twitterx-manager-sunday-topic-search",
+      "name": "Twitter X Manager — Sunday topic search",
+      "workerProjectId": "twitterx-manager",
+      "schedulerProjectRepoId": "twitterx-manager",
+      "worker": {
+        "expressRepoName": "twitterx-manager-express-server",
+        "defaultPort": 3118,
+        "healthPath": "/api/health",
+        "startCommand": "npm start"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/x/jobs/sunday-topic-search",
+        "authEnvKey": "TWITTERX_MANAGER_CRON_SECRET"
+      },
+      "schedule": {
+        "kind": "daily",
+        "hour": 8,
+        "minute": 0,
+        "timezone": "America/New_York",
+        "weekdays": [0]
+      },
+      "lifecycle": "start_if_needed_stop_if_started",
+      "enabledByDefault": true
+    },
+    {
+      "id": "twitterx-manager-backfill-activity",
+      "name": "Twitter X Manager — one-time activity backfill",
+      "workerProjectId": "twitterx-manager",
+      "schedulerProjectRepoId": "twitterx-manager",
+      "worker": {
+        "expressRepoName": "twitterx-manager-express-server",
+        "defaultPort": 3118,
+        "healthPath": "/api/health",
+        "startCommand": "npm start"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/x/jobs/backfill-activity",
+        "authEnvKey": "TWITTERX_MANAGER_CRON_SECRET"
+      },
+      "schedule": {
+        "kind": "daily",
+        "hour": 8,
+        "minute": 0,
+        "timezone": "America/New_York",
+        "weekdays": [0]
+      },
+      "lifecycle": "start_if_needed_stop_if_started",
+      "enabledByDefault": false
     }
   ]
 }

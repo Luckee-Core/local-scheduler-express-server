@@ -62,6 +62,22 @@
       "productionBaseUrl": "http://127.0.0.1:3010",
       "defaultPort": 3010,
       "healthPath": "/api/health"
+    },
+    {
+      "id": "twitterx-manager",
+      "schedulerProjectId": "twitterx-manager",
+      "expressRepoName": "twitterx-manager-express-server",
+      "executionType": "local",
+      "defaultPort": 3118,
+      "healthPath": "/api/health"
+    },
+    {
+      "id": "twitterx-manager-storage",
+      "schedulerProjectId": "twitterx-manager",
+      "expressRepoName": "twitterx-manager-storage-express-server",
+      "executionType": "local",
+      "defaultPort": 3002,
+      "healthPath": "/api/storage/health"
     }
   ]
 }
