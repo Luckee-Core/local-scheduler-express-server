@@ -5,6 +5,7 @@
     { "id": "city-nonprofits", "name": "Philly Nonprofits" },
     { "id": "on-device-dispatcher", "name": "On-Device Dispatcher" },
     { "id": "code-commit-summaries", "name": "Code Commit Summaries" },
-    { "id": "feature-list-manager", "name": "Feature List Manager" }
+    { "id": "feature-list-manager", "name": "Feature List Manager" },
+    { "id": "twitterx-manager", "name": "Twitter X Manager" }
   ]
 }
