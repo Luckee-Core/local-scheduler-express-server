@@ -1,4 +1,4 @@
-import type { TaskRequest, TaskSchedule, TaskWorker } from '../../../model/scheduled-task';
+import type { TaskRequest, TaskRequestRepeat, TaskSchedule, TaskWorker } from '../../../model/scheduled-task';
 
 type ParseResult<T> = { success: true; data: T } | { success: false; error: string };
 
@@ -48,6 +48,18 @@ export const parseTaskRequest = (request: unknown): ParseResult<TaskRequest> => 
   if (typeof requestRec.path !== 'string' || !requestRec.path.startsWith('/')) {
     return { success: false, error: 'request.path must start with /' };
   }
+  let repeat: TaskRequestRepeat | undefined;
+  if (requestRec.repeat !== undefined && requestRec.repeat !== null) {
+    const repeatRec = requestRec.repeat as Record<string, unknown>;
+    if (typeof repeatRec !== 'object' || typeof repeatRec.untilNull !== 'string' || !repeatRec.untilNull.trim()) {
+      return { success: false, error: 'request.repeat.untilNull must be a dotted JSON path' };
+    }
+    const maxCalls = repeatRec.maxCalls;
+    if (typeof maxCalls !== 'number' || !Number.isInteger(maxCalls) || maxCalls < 1 || maxCalls > 500) {
+      return { success: false, error: 'request.repeat.maxCalls must be an integer from 1 to 500' };
+    }
+    repeat = { untilNull: repeatRec.untilNull.trim(), maxCalls };
+  }
   return {
     success: true,
     data: {
@@ -57,6 +69,7 @@ export const parseTaskRequest = (request: unknown): ParseResult<TaskRequest> => 
         typeof requestRec.authEnvKey === 'string' ? requestRec.authEnvKey : undefined,
       gateSecretEnvKey:
         typeof requestRec.gateSecretEnvKey === 'string' ? requestRec.gateSecretEnvKey : undefined,
+      repeat,
     },
   };
 };
