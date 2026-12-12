@@ -39,6 +39,33 @@ const clearPid = (workerProjectId: string): void => {
   }
 };
 
+const STOP_GRACE_MS = 10_000;
+
+/**
+ * True when any process in the group led by `pid` is still alive.
+ * Spawned workers are `detached`, so the recorded pid leads its own process group.
+ */
+const isProcessGroupAlive = (pid: number): boolean => {
+  try {
+    process.kill(-pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Signals the worker's whole process group (zsh wrapper → npm → node). Signalling only the
+ * wrapper pid leaves npm/node orphaned under launchd and still holding the port.
+ */
+const signalWorkerTree = (pid: number, signal: NodeJS.Signals): void => {
+  try {
+    process.kill(-pid, signal);
+  } catch {
+    process.kill(pid, signal);
+  }
+};
+
 const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => {
     setTimeout(resolve, ms);
@@ -153,8 +180,15 @@ export const ensureWorkerReady = async (
   const logPath = workerLogPath(worker.workerProjectId);
 
   if (isExpressHealthOk(worker.port, healthPath)) {
-    console.log(`✅ [spawn-worker] Worker ${worker.workerProjectId} already healthy on :${worker.port}`);
-    return { startedByScheduler: false, baseUrl, logPath };
+    // A live pid file means an earlier scheduler run started this worker and never stopped it
+    // (e.g. the scheduler restarted mid-run). Claim it so this run stops it afterwards.
+    const leftoverPid = readPid(worker.workerProjectId);
+    const leftoverFromScheduler = leftoverPid !== null && isProcessGroupAlive(leftoverPid);
+    console.log(
+      `✅ [spawn-worker] Worker ${worker.workerProjectId} already healthy on :${worker.port}` +
+        (leftoverFromScheduler ? ' (left over from an earlier scheduler run; will stop after this run)' : ''),
+    );
+    return { startedByScheduler: leftoverFromScheduler, baseUrl, logPath };
   }
 
   console.log(`🚀 [spawn-worker] Starting worker ${worker.workerProjectId} on port ${worker.port}`);
@@ -216,7 +250,8 @@ export const ensureWorkerReady = async (
 };
 
 /**
- * Stops worker only if scheduler recorded a PID for it.
+ * Stops worker only if scheduler recorded a PID for it. Sends SIGTERM to the whole process
+ * group, then SIGKILL if anything in it is still alive after the grace period.
  */
 export const stopWorkerIfStartedByScheduler = (workerProjectId: string): void => {
   const pid = readPid(workerProjectId);
@@ -225,8 +260,20 @@ export const stopWorkerIfStartedByScheduler = (workerProjectId: string): void =>
   }
 
   try {
-    process.kill(pid, 'SIGTERM');
-    console.log(`📤 [spawn-worker] Stopped worker ${workerProjectId} (pid ${pid})`);
+    signalWorkerTree(pid, 'SIGTERM');
+    console.log(`📤 [spawn-worker] Stopped worker ${workerProjectId} (process group ${pid})`);
+    const escalate = setTimeout(() => {
+      if (!isProcessGroupAlive(pid)) {
+        return;
+      }
+      console.warn(`⚠️ [spawn-worker] Worker ${workerProjectId} ignored SIGTERM; sending SIGKILL (group ${pid})`);
+      try {
+        signalWorkerTree(pid, 'SIGKILL');
+      } catch (error) {
+        console.error(`❌ [spawn-worker] SIGKILL failed for ${workerProjectId}:`, error);
+      }
+    }, STOP_GRACE_MS);
+    escalate.unref();
   } catch (error) {
     console.error(`❌ [spawn-worker] Failed to stop worker ${workerProjectId}:`, error);
   } finally {
