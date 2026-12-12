@@ -5,6 +5,7 @@ import { readSchedulerLocal } from '../../data/worker-local-config';
 import type { MergedScheduledTask } from '../../model/scheduled-task';
 import type { SchedulerRun } from '../../model/scheduler-run';
 import { ensureProductionHealth } from '../../utils/scheduler/ensure-production-health';
+import { readJsonPath } from '../../utils/scheduler/read-json-path';
 import { resolveTaskExecutionTarget } from '../../utils/scheduler/resolve-task-execution-target';
 import { readWorkerLogTail } from '../../utils/worker/read-worker-log-tail';
 import { workerLogPath } from '../../utils/worker/worker-manifest';
@@ -139,20 +140,44 @@ export const processExecuteTask = async (
       headers['x-dispatcher-gate-secret'] = gateSecret;
     }
 
-    console.log(`📥 [processExecuteTask] ${task.request.method} ${url} (${trigger})`);
+    // Drain mode calls again until `repeat.untilNull` is null in the response; otherwise one call.
+    const repeat = task.request.repeat;
+    const maxCalls = repeat?.maxCalls ?? 1;
+    let response: Response | null = null;
+    let text = '';
+    let calls = 0;
+    let drained = false;
+    while (calls < maxCalls) {
+      calls += 1;
+      console.log(
+        `📥 [processExecuteTask] ${task.request.method} ${url} (${trigger})` + (repeat ? ` call ${calls}/${maxCalls}` : ''),
+      );
+      response = await fetch(url, {
+        method: task.request.method,
+        headers,
+        body: task.request.method === 'GET' ? undefined : JSON.stringify({}),
+      });
+      text = await response.text();
+      if (!response.ok || !repeat) {
+        break;
+      }
+      if (readJsonPath(text, repeat.untilNull) == null) {
+        drained = true;
+        break;
+      }
+    }
+    if (!response) {
+      throw new Error(`No request made for task ${task.id}`);
+    }
 
-    const response = await fetch(url, {
-      method: task.request.method,
-      headers,
-      body: task.request.method === 'GET' ? undefined : JSON.stringify({}),
-    });
-
-    const text = await response.text();
     const finishedAt = new Date();
-    const summary = truncateForRun(text);
+    const repeatNote = repeat
+      ? `[repeat] ${calls} call(s); ${drained ? 'drained' : response.ok ? `stopped at maxCalls ${maxCalls}` : `HTTP ${response.status} on call ${calls}`}\n`
+      : '';
+    const summary = truncateForRun(`${repeatNote}${text}`);
 
     if (!response.ok) {
-      console.log(`📤 [processExecuteTask] HTTP ${response.status} for ${task.id}`);
+      console.log(`📤 [processExecuteTask] HTTP ${response.status} for ${task.id}` + (repeat ? ` (call ${calls})` : ''));
       const run = await persistRun(pool, {
         taskId: task.id,
         taskName: task.name,
@@ -160,7 +185,7 @@ export const processExecuteTask = async (
         finishedAt,
         status: 'failed',
         httpStatus: response.status,
-        error: `HTTP ${response.status}`,
+        error: repeat ? `HTTP ${response.status} on call ${calls}` : `HTTP ${response.status}`,
         responseSummary: summary,
         trigger,
       });

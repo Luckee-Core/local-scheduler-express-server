@@ -40,6 +40,18 @@ export type TaskRequest = {
    * project through the main gateway (e.g. `/feature-list-manager/api/...` on 127.0.0.1:3010).
    */
   gateSecretEnvKey?: string;
+  /**
+   * Drain mode: one run keeps calling the endpoint until the JSON response says nothing is left, for endpoints that
+   * process one item per call (e.g. Feature List Manager analyze-due). Omit for a single call per run.
+   */
+  repeat?: TaskRequestRepeat;
+};
+
+export type TaskRequestRepeat = {
+  /** Dotted path into the JSON response (e.g. `data.updateId`); the run stops when it is null or missing. */
+  untilNull: string;
+  /** Most calls in one run (safety cap). */
+  maxCalls: number;
 };
 
 export type ScheduledTaskLifecycle = 'start_if_needed_stop_if_started' | 'call_only';

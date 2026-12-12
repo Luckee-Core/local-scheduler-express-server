@@ -340,7 +340,7 @@
     },
     {
       "id": "feature-list-manager-analyze-due",
-      "name": "Feature List Manager — analyze new-commit notes",
+      "name": "Feature List Manager — analyze new-commit notes (nightly, after Code Commit Summaries)",
       "workerProjectId": "feature-list-manager-gateway",
       "schedulerProjectRepoId": "feature-list-manager-gateway",
       "worker": {
@@ -353,15 +353,15 @@
         "method": "POST",
         "path": "/feature-list-manager/api/data/feature-list-updates/analyze-due",
         "authEnvKey": "FEATURE_LIST_MANAGER_CRON_SECRET",
-        "gateSecretEnvKey": "MAIN_GATEWAY_GATE_SECRET"
+        "gateSecretEnvKey": "MAIN_GATEWAY_GATE_SECRET",
+        "repeat": { "untilNull": "data.updateId", "maxCalls": 40 }
       },
       "schedule": {
-        "kind": "interval",
-        "intervalMinutes": 10,
+        "kind": "daily",
+        "hour": 5,
+        "minute": 0,
         "timezone": "America/New_York",
-        "weekdays": [0, 1, 2, 3, 4, 5, 6],
-        "hourStart": 1,
-        "hourEnd": 6
+        "weekdays": [0, 1, 2, 3, 4, 5, 6]
       },
       "lifecycle": "call_only",
       "enabledByDefault": false
