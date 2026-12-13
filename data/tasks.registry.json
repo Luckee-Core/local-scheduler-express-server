@@ -367,6 +367,33 @@
       "enabledByDefault": false
     },
     {
+      "id": "feature-list-manager-feature-demos-cleanup",
+      "name": "Feature List Manager — delete expired feature demo files (daily)",
+      "workerProjectId": "feature-list-manager-gateway",
+      "schedulerProjectRepoId": "feature-list-manager-gateway",
+      "worker": {
+        "expressRepoName": "on-device-dispatcher-express-server",
+        "defaultPort": 3010,
+        "healthPath": "/api/health",
+        "startCommand": "npm start"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/feature-list-manager/api/data/feature-demos/cleanup",
+        "authEnvKey": "FEATURE_LIST_MANAGER_CRON_SECRET",
+        "gateSecretEnvKey": "MAIN_GATEWAY_GATE_SECRET"
+      },
+      "schedule": {
+        "kind": "daily",
+        "hour": 5,
+        "minute": 30,
+        "timezone": "America/New_York",
+        "weekdays": [0, 1, 2, 3, 4, 5, 6]
+      },
+      "lifecycle": "call_only",
+      "enabledByDefault": false
+    },
+    {
       "id": "twitterx-manager-nightly-activity",
       "name": "Twitter X Manager — nightly activity sync",
       "workerProjectId": "twitterx-manager",
