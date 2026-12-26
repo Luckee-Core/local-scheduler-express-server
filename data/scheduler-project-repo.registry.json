@@ -4,8 +4,10 @@
       "id": "my-gmail-manager",
       "schedulerProjectId": "my-gmail-manager",
       "expressRepoName": "my-gmail-manager-express-server",
-      "executionType": "local",
-      "defaultPort": 3052
+      "executionType": "production",
+      "productionBaseUrl": "http://127.0.0.1:3115",
+      "defaultPort": 3052,
+      "healthPath": "/api/health"
     },
     {
       "id": "my-gmail-manager-storage",
@@ -42,7 +44,8 @@
       "id": "code-commit-summaries",
       "schedulerProjectId": "code-commit-summaries",
       "expressRepoName": "code-commit-summaries-express-server",
-      "executionType": "local",
+      "executionType": "production",
+      "productionBaseUrl": "http://127.0.0.1:3115",
       "defaultPort": 3046,
       "healthPath": "/api/health"
     },
@@ -57,17 +60,18 @@
     {
       "id": "feature-list-manager-gateway",
       "schedulerProjectId": "feature-list-manager",
-      "expressRepoName": "on-device-dispatcher-express-server",
+      "expressRepoName": "on-device-express-dispatcher-express-server",
       "executionType": "production",
-      "productionBaseUrl": "http://127.0.0.1:3010",
-      "defaultPort": 3010,
+      "productionBaseUrl": "http://127.0.0.1:3115",
+      "defaultPort": 3115,
       "healthPath": "/api/health"
     },
     {
       "id": "twitterx-manager",
       "schedulerProjectId": "twitterx-manager",
       "expressRepoName": "twitterx-manager-express-server",
-      "executionType": "local",
+      "executionType": "production",
+      "productionBaseUrl": "http://127.0.0.1:3115",
       "defaultPort": 3118,
       "healthPath": "/api/health"
     },

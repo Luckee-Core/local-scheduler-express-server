@@ -36,8 +36,8 @@ export type TaskRequest = {
   path: string;
   authEnvKey?: string;
   /**
-   * Env var holding a gateway gate secret, sent as `x-dispatcher-gate-secret`. For `production` tasks that call a
-   * project through the main gateway (e.g. `/feature-list-manager/api/...` on 127.0.0.1:3010).
+   * Env var holding a gateway gate secret, sent as `x-dispatcher-gate-secret`. Project jobs use
+   * `EXPRESS_GATEWAY_GATE_SECRET`: they go through the express gateway (`/{projectId}/api/...` on 127.0.0.1:3115).
    */
   gateSecretEnvKey?: string;
   /**

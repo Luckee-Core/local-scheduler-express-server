@@ -49,10 +49,8 @@ FK to `scheduler_project_repo`. Tasks run against the **repo**. Business is join
 
 Request headers: `authEnvKey` → `Authorization: Bearer` + `x-cron-secret`; optional `gateSecretEnvKey` →
 `x-dispatcher-gate-secret` (missing env → the run fails, like `authEnvKey`). `request` is JSONB, so no migration.
-A `production` repo pointing at the main gateway (`http://127.0.0.1:3010`) plus a gate secret lets a `call_only` task
-reach a project behind it: `feature-list-manager-gateway` / task `feature-list-manager-analyze-due`
-(`/feature-list-manager/api/data/feature-list-updates/analyze-due`, `FEATURE_LIST_MANAGER_CRON_SECRET` +
-`MAIN_GATEWAY_GATE_SECRET`, every 10 min 1:00–5:50; seeded disabled, enabled by hand once the studio is set up).
+Project jobs are `production` repos pointing at the express gateway (`http://127.0.0.1:3115`) with
+`EXPRESS_GATEWAY_GATE_SECRET` and a `/{projectId}/api/...` path ([015](./015-project-jobs-through-express-gateway.md)).
 
 Merged tasks: `schedulerProject`, `schedulerProjectRepo`, `executionTarget`.
 
@@ -66,7 +64,7 @@ Merged tasks: `schedulerProject`, `schedulerProjectRepo`, `executionTarget`.
 
 | Repo id | `execution_type` | Tasks |
 |---------|------------------|--------|
-| `my-gmail-manager` | `local` | Gmail job routes; spawn dispatcher |
+| `my-gmail-manager` | `production` | Gmail job routes through the express gateway |
 | `city-nonprofits` | `local` | Monday digest enqueue + process-due; spawn Express on port 3028 |
 | (future) | `production` | `call_only` to `production_base_url` when worker must stay on Railway |
 
