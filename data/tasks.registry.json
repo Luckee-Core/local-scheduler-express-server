@@ -433,8 +433,8 @@
       "enabledByDefault": true
     },
     {
-      "id": "twitterx-manager-sunday-topic-search",
-      "name": "Twitter X Manager — Sunday topic search",
+      "id": "twitterx-manager-daily-find-posts",
+      "name": "Twitter X Manager — daily Find Posts",
       "workerProjectId": "twitterx-manager",
       "schedulerProjectRepoId": "twitterx-manager",
       "worker": {
@@ -445,16 +445,16 @@
       },
       "request": {
         "method": "POST",
-        "path": "/twitter-x-manager/api/x/jobs/sunday-topic-search",
+        "path": "/twitter-x-manager/api/x/jobs/find-posts",
         "authEnvKey": "TWITTERX_MANAGER_CRON_SECRET",
         "gateSecretEnvKey": "EXPRESS_GATEWAY_GATE_SECRET"
       },
       "schedule": {
         "kind": "daily",
-        "hour": 8,
-        "minute": 0,
+        "hour": 6,
+        "minute": 30,
         "timezone": "America/New_York",
-        "weekdays": [0]
+        "weekdays": [0, 1, 2, 3, 4, 5, 6]
       },
       "lifecycle": "call_only",
       "enabledByDefault": true

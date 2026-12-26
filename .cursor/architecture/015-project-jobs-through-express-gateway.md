@@ -16,6 +16,8 @@ The scheduler spawned project APIs and called them directly, or called them thro
 - Never add a job that calls a project's API directly or through the main gateway.
 - Migration 006 moves existing rows and keeps each task's `enabled` and `schedule`.
 
+- The express gateway must be up when a job fires. Launchd agent `com.localscheduler.express-gateway-watchdog` runs `scripts/launchd/watchdog-gateway.sh` every 5 minutes with `GATEWAY_DIR` set to the express gateway (`WATCHDOG_NAME=express-gateway`; logs `~/Library/Logs/local-scheduler/express-gateway*.log`; pause with `~/.luckee-express-gateway-watchdog-paused`). It starts the gateway only when nothing listens on :3115, the same rules as the main gateway's watchdog.
+
 ## Exceptions
 
 - `philly-ai-consulting` and `city-nonprofits` have no project dispatcher, so the gateway cannot reach them. They stay `local` until they have one.

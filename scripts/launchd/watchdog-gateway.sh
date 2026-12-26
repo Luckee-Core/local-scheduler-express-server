@@ -1,5 +1,9 @@
 #!/bin/zsh
-# Watchdog for the main on-device gateway (com.localscheduler.gateway-watchdog, every 5 minutes).
+# Watchdog for a gateway (every 5 minutes). Two launchd agents run it:
+#   com.localscheduler.gateway-watchdog          main gateway :3010 (defaults below)
+#   com.localscheduler.express-gateway-watchdog  express gateway :3115 (GATEWAY_DIR, WATCHDOG_NAME=express-gateway,
+#                                                PAUSE_FILE, GATEWAY_WEB_ORIGIN set in its plist); scheduled project jobs
+#                                                go through it (ADR 015)
 #
 # Scheduled tasks that go through the gateway (e.g. Feature List Manager analyze-due) and every
 # project's storage calls need it on :3010. Luckee Hub normally starts it, but nothing brings it
@@ -14,10 +18,12 @@ set -uo pipefail
 
 GATEWAY_DIR="${GATEWAY_DIR:-$HOME/luckee/on-device-dispatcher/on-device-dispatcher-express-server}"
 NVM_SH="${NVM_SH:-$HOME/.nvm/nvm.sh}"
-PAUSE_FILE="${HOME}/.luckee-gateway-watchdog-paused"
+PAUSE_FILE="${PAUSE_FILE:-${HOME}/.luckee-gateway-watchdog-paused}"
+WATCHDOG_NAME="${WATCHDOG_NAME:-gateway}"
+GATEWAY_WEB_ORIGIN="${GATEWAY_WEB_ORIGIN:-http://127.0.0.1:3075}"
 LOG_DIR="${HOME}/Library/Logs/local-scheduler"
-LOG_FILE="${LOG_DIR}/gateway-watchdog.log"
-GATEWAY_LOG="${LOG_DIR}/gateway.log"
+LOG_FILE="${LOG_DIR}/${WATCHDOG_NAME}-watchdog.log"
+GATEWAY_LOG="${LOG_DIR}/${WATCHDOG_NAME}.log"
 RECHECK_SECONDS=20
 BOOT_WAIT_SECONDS=120
 
@@ -68,8 +74,8 @@ log "START gateway down (nothing on :${PORT}); starting npm run dev in ${GATEWAY
 nohup /bin/zsh -c "
   [[ -s '$NVM_SH' ]] && . '$NVM_SH'
   cd '$GATEWAY_DIR' || exit 1
-  export PORT=$PORT WEB_APP_ORIGIN='http://127.0.0.1:3075' WEB_ORIGIN='http://127.0.0.1:3075'
-  echo \"[gateway-watchdog] \$(date -u +%Y-%m-%dT%H:%M:%SZ) starting gateway (node \$(node -v 2>/dev/null || echo missing))\"
+  export PORT=$PORT WEB_APP_ORIGIN='$GATEWAY_WEB_ORIGIN' WEB_ORIGIN='$GATEWAY_WEB_ORIGIN'
+  echo \"[${WATCHDOG_NAME}-watchdog] \$(date -u +%Y-%m-%dT%H:%M:%SZ) starting gateway (node \$(node -v 2>/dev/null || echo missing))\"
   exec npm run dev
 " >> "$GATEWAY_LOG" 2>&1 < /dev/null &
 
